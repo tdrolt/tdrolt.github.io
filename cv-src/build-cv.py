@@ -112,6 +112,16 @@ def main():
     shutil.move(staged, OUT)
 
     print(f"built {OUT}  ({pages} pages, {os.path.getsize(OUT)} bytes)")
+
+    # The viewer page links the PDF by a fixed URL, so without re-stamping the
+    # version a returning visitor keeps seeing the copy their browser cached.
+    try:
+        subprocess.run([sys.executable,
+                        os.path.join(ROOT, 'cv-src', 'stamp_asset_versions.py')],
+                       check=True)
+    except Exception as exc:
+        print('WARNING: could not stamp asset versions: %s' % exc)
+        print('Run cv-src/stamp_asset_versions.py by hand before committing.')
     print(f"previous version kept at {backup}")
     shutil.rmtree(tmp, ignore_errors=True)
 
