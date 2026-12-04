@@ -16,10 +16,14 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# page -> (href prefix the page uses to reach the repo root, assets it links)
 PAGES = {
-    'cv/index.html': ['assets/cv.pdf', 'images/cv-preview.jpg', 'images/cv-preview.webp'],
-    'gdd/index.html': ['assets/project-overpower-gdd.pdf',
-                       'images/gdd-preview.jpg', 'images/gdd-preview.webp'],
+    'cv/index.html': ('../', ['assets/cv.pdf',
+                              'images/cv-preview.jpg', 'images/cv-preview.webp']),
+    'gdd/index.html': ('../', ['assets/project-overpower-gdd.pdf',
+                               'images/gdd-preview.jpg', 'images/gdd-preview.webp']),
+    # The homepage sits at the root, so it links the same files without the ../
+    'index.html': ('', ['images/overpower.jpg', 'images/overpower.webp']),
 }
 
 
@@ -30,7 +34,7 @@ def short_hash(path):
 
 def main():
     changed = 0
-    for page, assets in PAGES.items():
+    for page, (prefix, assets) in PAGES.items():
         page_path = os.path.join(ROOT, page.replace('/', os.sep))
         if not os.path.exists(page_path):
             print('skipped (missing): %s' % page)
@@ -47,7 +51,8 @@ def main():
             name = asset.split('/')[-1]
             # match ../<dir>/<name> plus any existing ?v=..., keeping any #fragment
             pattern = re.compile(
-                r'(\.\./(?:assets|images)/' + re.escape(name) + r')(\?v=[0-9a-f]+)?(?=[#"])')
+                r'(' + re.escape(prefix) + r'(?:assets|images)/' + re.escape(name)
+                + r')(\?v=[0-9a-f]+)?(?=[#"])')
             html, n = pattern.subn(lambda m: '%s?v=%s' % (m.group(1), ver), html)
             print('  %-34s v=%s  (%d refs)' % (name, ver, n))
 
