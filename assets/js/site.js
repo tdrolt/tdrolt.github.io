@@ -206,3 +206,32 @@
 		card.addEventListener('blur', reset);
 	});
 })();
+
+/* ---------- wordmark scrolls back to the top ----------
+ *
+ * The wordmark points at #top, which covers the no-JS case, but the anchor
+ * alone is not enough twice over. The nav is position:sticky, so it cannot be
+ * the target: once the page is scrolled it sits at the viewport top and
+ * jumping to it moves nothing, which is why #top is a zero-height div at the
+ * start of the body instead. And a browser will not re-navigate to the
+ * fragment it is already on, so the second click would do nothing. Handling
+ * the click here scrolls every time, whatever the URL already says.
+ */
+(function () {
+	var wordmark = document.querySelector('.wordmark[href="#top"]');
+	if (!wordmark) return;
+
+	wordmark.addEventListener('click', function (e) {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+		e.preventDefault();
+		// No behavior here on purpose. The default, 'auto', honours the CSS
+		// scroll-behavior, which is smooth and already drops to auto under
+		// prefers-reduced-motion. Naming 'smooth' would override both.
+		window.scrollTo({ top: 0 });
+		// Keep the fragment out of the URL: it buys nothing once this runs,
+		// and leaving it means a reload lands mid-page instead of at the top.
+		if (location.hash) {
+			history.replaceState(null, '', location.pathname + location.search);
+		}
+	});
+})();
