@@ -16,14 +16,23 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# The stylesheet and the script were versioned by hand, which meant editing
+# three pages after every CSS change and silently serving stale CSS whenever
+# that was forgotten. They are hashed with everything else now.
+SHARED = ['assets/css/style.css', 'assets/js/site.js']
+
 # page -> (href prefix the page uses to reach the repo root, assets it links)
 PAGES = {
-    'cv/index.html': ('../', ['assets/cv.pdf',
-                              'images/cv-preview.jpg', 'images/cv-preview.webp']),
-    'gdd/index.html': ('../', ['assets/project-overpower-gdd.pdf',
-                               'images/gdd-preview.jpg', 'images/gdd-preview.webp']),
+    'cv/index.html': ('../', SHARED + ['assets/cv.pdf',
+                                       'images/cv-preview.jpg',
+                                       'images/cv-preview.webp']),
+    'gdd/index.html': ('../', SHARED + ['assets/project-overpower-gdd.pdf',
+                                        'images/gdd-preview.jpg',
+                                        'images/gdd-preview.webp']),
     # The homepage sits at the root, so it links the same files without the ../
-    'index.html': ('', ['images/overpower.jpg', 'images/overpower.webp']),
+    # overpower.jpg is now only the og:image; the card that used the <picture>
+    # was merged away, which is why there is no .webp beside it any more.
+    'index.html': ('', SHARED + ['images/overpower.jpg']),
 }
 
 
@@ -49,10 +58,11 @@ def main():
                 continue
             ver = short_hash(asset_path)
             name = asset.split('/')[-1]
-            # match ../<dir>/<name> plus any existing ?v=..., keeping any #fragment
+            # Match the whole href, not just the file name under assets/ or
+            # images/, so a file at any depth (assets/css/style.css) is found.
+            # Any existing ?v=... is replaced and a #fragment is preserved.
             pattern = re.compile(
-                r'(' + re.escape(prefix) + r'(?:assets|images)/' + re.escape(name)
-                + r')(\?v=[0-9a-f]+)?(?=[#"])')
+                r'(' + re.escape(prefix + asset) + r')(\?v=[0-9a-z]+)?(?=[#"])')
             html, n = pattern.subn(lambda m: '%s?v=%s' % (m.group(1), ver), html)
             print('  %-34s v=%s  (%d refs)' % (name, ver, n))
 

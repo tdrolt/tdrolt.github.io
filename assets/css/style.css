@@ -581,6 +581,11 @@ a{color:inherit;text-decoration:none}
 .tag--blue{border-color:rgba(160,170,255,.28)}
 .tag--violet{border-color:rgba(180,139,255,.28)}
 
+/* two calls to action stack tighter than the card body gap would put
+   them, so they read as one pair rather than two loose links */
+.card__ctas{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.card__ctas .card__cta{margin-top:0}
+
 .card__cta{
 	margin-top:2px;
 	align-self:flex-start;
